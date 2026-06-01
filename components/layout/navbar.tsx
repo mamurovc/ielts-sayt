@@ -15,6 +15,7 @@ const navLinks = [
   { href: '/speaking', label: 'Speaking' },
   { href: '/practice', label: 'Practice Tests' },
   { href: '/vocabulary', label: 'Vocabulary' },
+  { href: '/pricing', label: 'Pricing' },
 ]
 
 interface NavbarProps {
@@ -48,20 +49,35 @@ export function Navbar({ user }: NavbarProps) {
 
           {/* Desktop nav */}
           <div className="hidden md:flex items-center gap-1">
-            {navLinks.map(link => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className={cn(
-                  'px-3 py-2 rounded-lg text-sm font-medium transition-colors',
-                  pathname.startsWith(link.href)
-                    ? 'bg-blue-50 text-blue-600'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
-                )}
-              >
-                {link.label}
-              </Link>
-            ))}
+            {navLinks.map(link =>
+              link.href === '/pricing' ? (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className={cn(
+                    'px-3 py-2 rounded-lg text-sm font-semibold transition-colors',
+                    pathname === '/pricing'
+                      ? 'gradient-bg text-white'
+                      : 'gradient-text hover:opacity-80'
+                  )}
+                >
+                  {link.label}
+                </Link>
+              ) : (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className={cn(
+                    'px-3 py-2 rounded-lg text-sm font-medium transition-colors',
+                    pathname.startsWith(link.href)
+                      ? 'bg-blue-50 text-blue-600'
+                      : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+                  )}
+                >
+                  {link.label}
+                </Link>
+              )
+            )}
           </div>
 
           {/* Auth */}

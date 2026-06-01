@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(Get-ChildItem *)",
+      "Bash(copy \"C:\\\\Users\\\\HP\\\\Desktop\\\\ielts-sayt\\\\middleware.ts\" \"C:\\\\Users\\\\HP\\\\Desktop\\\\ielts-sayt\\\\proxy.ts\")",
+      "PowerShell(Copy-Item *)",
+      "PowerShell(Get-Process *)",
+      "PowerShell(Invoke-WebRequest -Uri \"http://localhost:3000\" -UseBasicParsing -TimeoutSec 5 | Select-Object -ExpandProperty StatusCode)",
+      "PowerShell(New-Item *)",
+      "WebFetch(domain:miyagilabs.ai)"
+    ]
+  }
+}

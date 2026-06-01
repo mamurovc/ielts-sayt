@@ -3,58 +3,12 @@ import { PenLine, Clock, ChevronRight, CheckCircle, BarChart2 } from 'lucide-rea
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
-
-const tasks = [
-  {
-    id: 1,
-    task: 'Task 1',
-    type: 'Bar Chart',
-    difficulty: 'Medium',
-    title: 'International Student Enrollment',
-    desc: 'The chart shows the number of international students enrolled in universities across five countries between 2010 and 2020.',
-    time: 20,
-    words: 150,
-    criteria: ['Task Achievement', 'Coherence & Cohesion', 'Lexical Resource', 'Grammatical Range'],
-  },
-  {
-    id: 2,
-    task: 'Task 2',
-    type: 'Opinion Essay',
-    difficulty: 'Hard',
-    title: 'Technology and Human Connection',
-    desc: 'Some people believe that modern technology has made it easier to maintain relationships. Others argue it has made people more isolated. Discuss both views and give your opinion.',
-    time: 40,
-    words: 250,
-    criteria: ['Task Response', 'Coherence & Cohesion', 'Lexical Resource', 'Grammatical Range'],
-  },
-  {
-    id: 3,
-    task: 'Task 1',
-    type: 'Line Graph',
-    difficulty: 'Easy',
-    title: 'Global Internet Usage 1995–2020',
-    desc: 'The graph below shows the percentage of people using the internet in three different regions over a 25-year period.',
-    time: 20,
-    words: 150,
-    criteria: ['Task Achievement', 'Coherence & Cohesion', 'Lexical Resource', 'Grammatical Range'],
-  },
-  {
-    id: 4,
-    task: 'Task 2',
-    type: 'Discussion Essay',
-    difficulty: 'Hard',
-    title: 'Environmental Responsibility',
-    desc: 'Many people think that environmental problems are too big for individuals to solve. To what extent do you agree or disagree?',
-    time: 40,
-    words: 250,
-    criteria: ['Task Response', 'Coherence & Cohesion', 'Lexical Resource', 'Grammatical Range'],
-  },
-]
+import { writingTasks } from '@/lib/data/writing-tasks'
 
 const bandDescriptors = [
   { band: 9, desc: 'Expert user — fully operational command of language' },
   { band: 8, desc: 'Very good — occasional inaccuracies or misunderstandings' },
-  { band: 7, desc: 'Good — handles complex language well' },
+  { band: 7, desc: 'Good — handles complex language well with few errors' },
   { band: 6, desc: 'Competent — generally effective despite inaccuracies' },
   { band: 5, desc: 'Modest — partial command, handles basic communication' },
 ]
@@ -63,10 +17,14 @@ const difficultyVariant: Record<string, 'success' | 'warning' | 'danger'> = {
   Easy: 'success', Medium: 'warning', Hard: 'danger',
 }
 
+const task1Count = writingTasks.filter(t => t.task === 'Task 1').length
+const task2Count = writingTasks.filter(t => t.task === 'Task 2').length
+
 export default function WritingPage() {
   return (
-    <div className="min-h-screen bg-slate-50 py-10">
+    <div className="min-h-full py-10" style={{ background: 'var(--muted-bg)' }}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Header */}
         <div className="mb-10">
           <div className="flex items-center gap-3 mb-4">
             <div className="w-12 h-12 bg-emerald-100 rounded-2xl flex items-center justify-center">
@@ -74,66 +32,130 @@ export default function WritingPage() {
             </div>
             <div>
               <h1 className="text-3xl font-bold text-slate-900">Writing Practice</h1>
-              <p className="text-slate-500">IELTS Writing — Task 1 & Task 2</p>
+              <p className="text-slate-500">IELTS Writing — Task 1 &amp; Task 2</p>
             </div>
           </div>
 
-          <div className="grid grid-cols-3 gap-4 mt-6">
+          <div className="grid grid-cols-4 gap-4 mt-6">
             <div className="bg-white rounded-xl border border-slate-100 p-4 text-center">
               <p className="text-2xl font-bold text-emerald-600">60 min</p>
-              <p className="text-xs text-slate-500 mt-1">Exam duration</p>
+              <p className="text-xs text-slate-500 mt-1">Imtihon davomiyligi</p>
             </div>
             <div className="bg-white rounded-xl border border-slate-100 p-4 text-center">
-              <p className="text-2xl font-bold text-emerald-600">2</p>
-              <p className="text-xs text-slate-500 mt-1">Tasks</p>
+              <p className="text-2xl font-bold text-emerald-600">{task1Count}</p>
+              <p className="text-xs text-slate-500 mt-1">Task 1 (Charts)</p>
+            </div>
+            <div className="bg-white rounded-xl border border-slate-100 p-4 text-center">
+              <p className="text-2xl font-bold text-emerald-600">{task2Count}</p>
+              <p className="text-xs text-slate-500 mt-1">Task 2 (Essays)</p>
             </div>
             <div className="bg-white rounded-xl border border-slate-100 p-4 text-center">
               <p className="text-2xl font-bold text-emerald-600">400+</p>
-              <p className="text-xs text-slate-500 mt-1">Words minimum</p>
+              <p className="text-xs text-slate-500 mt-1">So'z minimum</p>
             </div>
           </div>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          <div className="lg:col-span-2">
-            <h2 className="text-xl font-bold text-slate-900 mb-4">Writing Tasks</h2>
-            <div className="space-y-4">
-              {tasks.map(task => (
-                <Card key={task.id} hover>
-                  <CardContent className="p-6">
-                    <div className="flex items-start justify-between gap-4">
-                      <div className="flex-1">
-                        <div className="flex items-center gap-2 mb-2">
-                          <Badge variant="info">{task.task}</Badge>
-                          <Badge variant="default">{task.type}</Badge>
-                          <Badge variant={difficultyVariant[task.difficulty]}>{task.difficulty}</Badge>
+          <div className="lg:col-span-2 space-y-8">
+            {/* Task 1 */}
+            <div>
+              <div className="flex items-center gap-2 mb-4">
+                <h2 className="text-xl font-bold text-slate-900">Task 1</h2>
+                <Badge variant="info">Charts &amp; Diagrams</Badge>
+                <span className="text-sm text-slate-400">20 daqiqa · 150 so'z</span>
+              </div>
+              <div className="space-y-4">
+                {writingTasks.filter(t => t.task === 'Task 1').map(task => (
+                  <Card key={task.id} hover>
+                    <CardContent className="p-6">
+                      <div className="flex items-start justify-between gap-4">
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2 mb-2 flex-wrap">
+                            <Badge variant="info">{task.task}</Badge>
+                            <Badge variant="default">{task.type}</Badge>
+                            <Badge variant={difficultyVariant[task.difficulty]}>{task.difficulty}</Badge>
+                          </div>
+                          <h3 className="text-base font-semibold text-slate-900 mb-1">{task.title}</h3>
+                          <p className="text-sm text-slate-500 mb-3 leading-relaxed line-clamp-2">
+                            {task.prompt.split('\n')[0]}
+                          </p>
+                          <div className="flex flex-wrap gap-1.5">
+                            {task.criteria.map(c => (
+                              <span key={c} className="text-xs bg-emerald-50 text-emerald-700 px-2.5 py-1 rounded-full">
+                                {c}
+                              </span>
+                            ))}
+                          </div>
                         </div>
-                        <h3 className="text-lg font-semibold text-slate-900 mb-1">{task.title}</h3>
-                        <p className="text-sm text-slate-500 mb-3 leading-relaxed line-clamp-2">{task.desc}</p>
-                        <div className="flex flex-wrap gap-2">
-                          {task.criteria.map(c => (
-                            <span key={c} className="text-xs bg-emerald-50 text-emerald-700 px-2.5 py-1 rounded-full">{c}</span>
-                          ))}
+                        <div className="text-right flex-shrink-0">
+                          <div className="flex items-center gap-3 text-sm text-slate-400 mb-4 justify-end">
+                            <span className="flex items-center gap-1"><Clock className="w-3.5 h-3.5" /> {task.time}m</span>
+                            <span className="flex items-center gap-1"><BarChart2 className="w-3.5 h-3.5" /> {task.minWords}w</span>
+                          </div>
+                          <Button size="sm" asChild>
+                            <Link href={`/writing/${task.id}`}>
+                              Yozish <ChevronRight className="w-4 h-4" />
+                            </Link>
+                          </Button>
                         </div>
                       </div>
-                      <div className="text-right flex-shrink-0">
-                        <div className="flex items-center gap-4 text-sm text-slate-400 mb-4">
-                          <span className="flex items-center gap-1"><Clock className="w-3.5 h-3.5" /> {task.time}m</span>
-                          <span className="flex items-center gap-1"><BarChart2 className="w-3.5 h-3.5" /> {task.words}w</span>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            </div>
+
+            {/* Task 2 */}
+            <div>
+              <div className="flex items-center gap-2 mb-4">
+                <h2 className="text-xl font-bold text-slate-900">Task 2</h2>
+                <Badge variant="success">Essays</Badge>
+                <span className="text-sm text-slate-400">40 daqiqa · 250 so'z</span>
+              </div>
+              <div className="space-y-4">
+                {writingTasks.filter(t => t.task === 'Task 2').map(task => (
+                  <Card key={task.id} hover>
+                    <CardContent className="p-6">
+                      <div className="flex items-start justify-between gap-4">
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2 mb-2 flex-wrap">
+                            <Badge variant="success">{task.task}</Badge>
+                            <Badge variant="default">{task.type}</Badge>
+                            <Badge variant={difficultyVariant[task.difficulty]}>{task.difficulty}</Badge>
+                          </div>
+                          <h3 className="text-base font-semibold text-slate-900 mb-1">{task.title}</h3>
+                          <p className="text-sm text-slate-500 mb-3 leading-relaxed line-clamp-2">
+                            {task.prompt.split('\n')[0]}
+                          </p>
+                          <div className="flex flex-wrap gap-1.5">
+                            {task.criteria.map(c => (
+                              <span key={c} className="text-xs bg-emerald-50 text-emerald-700 px-2.5 py-1 rounded-full">
+                                {c}
+                              </span>
+                            ))}
+                          </div>
                         </div>
-                        <Button size="sm" asChild>
-                          <Link href={`/writing/${task.id}`}>
-                            Start <ChevronRight className="w-4 h-4" />
-                          </Link>
-                        </Button>
+                        <div className="text-right flex-shrink-0">
+                          <div className="flex items-center gap-3 text-sm text-slate-400 mb-4 justify-end">
+                            <span className="flex items-center gap-1"><Clock className="w-3.5 h-3.5" /> {task.time}m</span>
+                            <span className="flex items-center gap-1"><BarChart2 className="w-3.5 h-3.5" /> {task.minWords}w</span>
+                          </div>
+                          <Button size="sm" asChild>
+                            <Link href={`/writing/${task.id}`}>
+                              Yozish <ChevronRight className="w-4 h-4" />
+                            </Link>
+                          </Button>
+                        </div>
                       </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
             </div>
           </div>
 
+          {/* Sidebar */}
           <div className="space-y-6">
             <Card>
               <CardContent className="p-6">
@@ -153,14 +175,14 @@ export default function WritingPage() {
 
             <Card>
               <CardContent className="p-6">
-                <h3 className="font-bold text-slate-900 mb-4">Writing Tips</h3>
+                <h3 className="font-bold text-slate-900 mb-4">Writing Maslahatlari</h3>
                 <ul className="space-y-3">
                   {[
-                    'Spend 20 min on Task 1, 40 min on Task 2',
-                    'Task 2 is worth twice as many marks',
-                    'Always plan before writing (2–3 min)',
-                    'Check word count: 150 for T1, 250 for T2',
-                    'Leave 3–5 min to proofread',
+                    'Task 1 ga 20 min, Task 2 ga 40 min ajrating',
+                    'Task 2 ikkita bahodan qimmatroq',
+                    'Yozishdan oldin 2-3 daqiqa rejalashtiring',
+                    'T1: 150 so\'z, T2: 250 so\'z minimum',
+                    'Tekshirishga 3-5 daqiqa qoldiring',
                   ].map(tip => (
                     <li key={tip} className="flex items-start gap-2.5">
                       <CheckCircle className="w-4 h-4 text-emerald-500 mt-0.5 flex-shrink-0" />

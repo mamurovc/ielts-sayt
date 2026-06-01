@@ -3,77 +3,25 @@ import { BookMarked, ChevronRight, Zap, GraduationCap, Brain } from 'lucide-reac
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
+import { vocabularyWords } from '@/lib/data/vocabulary-words'
 
 const categories = [
-  {
-    id: 'environment',
-    name: 'Environment',
-    icon: '🌍',
-    wordCount: 45,
-    difficulty: 'Intermediate',
-    sample: ['sustainable', 'biodiversity', 'deforestation', 'renewable', 'emissions'],
-    color: 'bg-emerald-50 border-emerald-200',
-    iconBg: 'bg-emerald-100',
-  },
-  {
-    id: 'technology',
-    name: 'Technology',
-    icon: '💻',
-    wordCount: 52,
-    difficulty: 'Advanced',
-    sample: ['automation', 'algorithm', 'surveillance', 'innovation', 'disruption'],
-    color: 'bg-blue-50 border-blue-200',
-    iconBg: 'bg-blue-100',
-  },
-  {
-    id: 'health',
-    name: 'Health & Medicine',
-    icon: '🏥',
-    wordCount: 38,
-    difficulty: 'Intermediate',
-    sample: ['epidemic', 'pharmaceutical', 'metabolism', 'chronic', 'sedentary'],
-    color: 'bg-red-50 border-red-200',
-    iconBg: 'bg-red-100',
-  },
-  {
-    id: 'education',
-    name: 'Education',
-    icon: '📚',
-    wordCount: 41,
-    difficulty: 'Beginner',
-    sample: ['curriculum', 'pedagogy', 'assessment', 'literacy', 'scholarship'],
-    color: 'bg-yellow-50 border-yellow-200',
-    iconBg: 'bg-yellow-100',
-  },
-  {
-    id: 'economics',
-    name: 'Economics & Finance',
-    icon: '💹',
-    wordCount: 49,
-    difficulty: 'Advanced',
-    sample: ['inflation', 'recession', 'fiscal', 'expenditure', 'monopoly'],
-    color: 'bg-violet-50 border-violet-200',
-    iconBg: 'bg-violet-100',
-  },
-  {
-    id: 'society',
-    name: 'Society & Culture',
-    icon: '🏛️',
-    wordCount: 44,
-    difficulty: 'Intermediate',
-    sample: ['globalisation', 'inequality', 'demographics', 'assimilation', 'migration'],
-    color: 'bg-orange-50 border-orange-200',
-    iconBg: 'bg-orange-100',
-  },
+  { id: 'environment',        name: 'Environment',           icon: '🌍', difficulty: 'Intermediate', color: 'bg-emerald-50 border-emerald-200', iconBg: 'bg-emerald-100' },
+  { id: 'technology',         name: 'Technology',            icon: '💻', difficulty: 'Advanced',     color: 'bg-blue-50 border-blue-200',       iconBg: 'bg-blue-100'    },
+  { id: 'health',             name: 'Health & Medicine',     icon: '🏥', difficulty: 'Intermediate', color: 'bg-red-50 border-red-200',         iconBg: 'bg-red-100'     },
+  { id: 'education',          name: 'Education',             icon: '📚', difficulty: 'Beginner',     color: 'bg-yellow-50 border-yellow-200',   iconBg: 'bg-yellow-100'  },
+  { id: 'economics',          name: 'Economics & Society',   icon: '💹', difficulty: 'Advanced',     color: 'bg-violet-50 border-violet-200',   iconBg: 'bg-violet-100'  },
+  { id: 'government',         name: 'Government & Politics', icon: '🏛️', difficulty: 'Intermediate', color: 'bg-slate-50 border-slate-200',     iconBg: 'bg-slate-100'   },
+  { id: 'science',            name: 'Science & Research',    icon: '🔬', difficulty: 'Advanced',     color: 'bg-indigo-50 border-indigo-200',   iconBg: 'bg-indigo-100'  },
+  { id: 'culture',            name: 'Culture & Society',     icon: '🌐', difficulty: 'Intermediate', color: 'bg-orange-50 border-orange-200',   iconBg: 'bg-orange-100'  },
 ]
 
-const featuredWords = [
-  { word: 'Consequently', type: 'adv', definition: 'As a result; therefore', example: 'The factory was closed; consequently, hundreds lost their jobs.' },
-  { word: 'Proliferation', type: 'n', definition: 'Rapid increase in numbers', example: 'The proliferation of social media has changed communication.' },
-  { word: 'Detrimental', type: 'adj', definition: 'Causing harm or damage', example: 'Excessive screen time can be detrimental to children\'s development.' },
-  { word: 'Mitigate', type: 'v', definition: 'To make less severe or serious', example: 'Governments must act now to mitigate the effects of climate change.' },
-  { word: 'Empirical', type: 'adj', definition: 'Based on observation or evidence', example: 'The study produced empirical evidence supporting the theory.' },
-]
+const featuredWords = vocabularyWords.slice(0, 5).map(w => ({
+  word: w.word,
+  type: w.partOfSpeech.slice(0, 4),
+  definition: w.definition,
+  example: w.example,
+}))
 
 const difficultyVariant: Record<string, 'success' | 'warning' | 'danger'> = {
   Beginner: 'success', Intermediate: 'warning', Advanced: 'danger',
@@ -96,16 +44,16 @@ export default function VocabularyPage() {
 
           <div className="grid grid-cols-3 gap-4 mt-6">
             <div className="bg-white rounded-xl border border-slate-100 p-4 text-center">
-              <p className="text-2xl font-bold text-indigo-600">269</p>
-              <p className="text-xs text-slate-500 mt-1">Total words</p>
+              <p className="text-2xl font-bold text-indigo-600">{vocabularyWords.length}</p>
+              <p className="text-xs text-slate-500 mt-1">Jami so&apos;zlar</p>
             </div>
             <div className="bg-white rounded-xl border border-slate-100 p-4 text-center">
-              <p className="text-2xl font-bold text-indigo-600">6</p>
-              <p className="text-xs text-slate-500 mt-1">Categories</p>
+              <p className="text-2xl font-bold text-indigo-600">{categories.length}</p>
+              <p className="text-xs text-slate-500 mt-1">Kategoriyalar</p>
             </div>
             <div className="bg-white rounded-xl border border-slate-100 p-4 text-center">
               <p className="text-2xl font-bold text-indigo-600">3</p>
-              <p className="text-xs text-slate-500 mt-1">Difficulty levels</p>
+              <p className="text-xs text-slate-500 mt-1">Qiyinlik darajasi</p>
             </div>
           </div>
         </div>
@@ -156,36 +104,40 @@ export default function VocabularyPage() {
         {/* Categories */}
         <h2 className="text-xl font-bold text-slate-900 mb-4">Browse by Category</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {categories.map(cat => (
-            <Link key={cat.id} href={`/vocabulary/${cat.id}`}>
-              <Card hover className={`border ${cat.color}`}>
-                <CardContent className="p-6">
-                  <div className="flex items-center justify-between mb-4">
-                    <div className="flex items-center gap-3">
-                      <div className={`w-11 h-11 ${cat.iconBg} rounded-xl flex items-center justify-center text-2xl`}>
-                        {cat.icon}
+          {categories.map(cat => {
+            const catWords = vocabularyWords.filter(w => w.category === cat.id)
+            const sample = catWords.slice(0, 5).map(w => w.word)
+            return (
+              <Link key={cat.id} href={`/vocabulary/${cat.id}`}>
+                <Card hover className={`border ${cat.color}`}>
+                  <CardContent className="p-6">
+                    <div className="flex items-center justify-between mb-4">
+                      <div className="flex items-center gap-3">
+                        <div className={`w-11 h-11 ${cat.iconBg} rounded-xl flex items-center justify-center text-2xl`}>
+                          {cat.icon}
+                        </div>
+                        <div>
+                          <h3 className="font-bold text-slate-900">{cat.name}</h3>
+                          <p className="text-sm text-slate-500">{catWords.length} so&apos;z</p>
+                        </div>
                       </div>
-                      <div>
-                        <h3 className="font-bold text-slate-900">{cat.name}</h3>
-                        <p className="text-sm text-slate-500">{cat.wordCount} words</p>
-                      </div>
+                      <Badge variant={difficultyVariant[cat.difficulty]}>{cat.difficulty}</Badge>
                     </div>
-                    <Badge variant={difficultyVariant[cat.difficulty]}>{cat.difficulty}</Badge>
-                  </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {cat.sample.map(w => (
-                      <span key={w} className="text-xs bg-white border border-slate-200 text-slate-600 px-2 py-0.5 rounded-full">{w}</span>
-                    ))}
-                  </div>
-                  <div className="flex items-center justify-end mt-4">
-                    <Button variant="ghost" size="sm" className="text-slate-500">
-                      Study now <ChevronRight className="w-4 h-4" />
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-            </Link>
-          ))}
+                    <div className="flex flex-wrap gap-1.5">
+                      {sample.map(w => (
+                        <span key={w} className="text-xs bg-white border border-slate-200 text-slate-600 px-2 py-0.5 rounded-full">{w}</span>
+                      ))}
+                    </div>
+                    <div className="flex items-center justify-end mt-4">
+                      <Button variant="ghost" size="sm" className="text-slate-500">
+                        O&apos;rganish <ChevronRight className="w-4 h-4" />
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              </Link>
+            )
+          })}
         </div>
       </div>
     </div>

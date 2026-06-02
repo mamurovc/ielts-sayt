@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import {
   Users, MessageSquare, ThumbsUp, Pin, ChevronRight, Search,
   Trophy, PenLine, Zap, Clock, Star, Award, FileText,
@@ -9,7 +9,17 @@ import {
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
+import { createClient } from '@/lib/supabase/client'
 import { bandScoreColor } from '@/lib/utils'
+
+type LeaderRow = {
+  id: string
+  full_name: string
+  sessions: number
+  best_band: number
+  streak: number
+  rank: number
+}
 
 // ─── FORUM DATA ───────────────────────────────────────────────────────
 const categories = [
@@ -37,20 +47,6 @@ const categoryBadge: Record<string, 'info' | 'success' | 'warning' | 'danger' | 
   'Speaking Practice':  'danger',
   'General Discussion': 'default',
 }
-
-// ─── LEADERBOARD DATA ─────────────────────────────────────────────────
-const leaderboardData = [
-  { rank: 1,  name: 'Aziz Karimov',     country: '🇺🇿', sessions: 87, band: 8.5, streak: 42 },
-  { rank: 2,  name: 'Malika Saidova',   country: '🇺🇿', sessions: 74, band: 8.0, streak: 31 },
-  { rank: 3,  name: 'Bobur Toshmatov',  country: '🇺🇿', sessions: 68, band: 7.5, streak: 28 },
-  { rank: 4,  name: 'Dilnoza Ergasheva',country: '🇺🇿', sessions: 61, band: 7.5, streak: 22 },
-  { rank: 5,  name: 'Jasur Nazarov',    country: '🇰🇿', sessions: 58, band: 7.0, streak: 19 },
-  { rank: 6,  name: 'Kamola Yusupova',  country: '🇺🇿', sessions: 54, band: 7.0, streak: 15 },
-  { rank: 7,  name: 'Sardor Mirzayev',  country: '🇺🇿', sessions: 49, band: 6.5, streak: 12 },
-  { rank: 8,  name: 'Nilufar Hasanova', country: '🇹🇯', sessions: 45, band: 6.5, streak: 10 },
-  { rank: 9,  name: 'Otabek Tursunov',  country: '🇺🇿', sessions: 41, band: 6.0, streak: 8  },
-  { rank: 10, name: 'Zulfiya Rahimova', country: '🇺🇿', sessions: 38, band: 6.0, streak: 7  },
-]
 
 // ─── ESSAY DATA ───────────────────────────────────────────────────────
 const essays = [
@@ -250,95 +246,135 @@ function ForumTab() {
 
 // ─── LEADERBOARD TAB ─────────────────────────────────────────────────
 function LeaderboardTab() {
-  const [period, setPeriod] = useState<'weekly' | 'monthly' | 'alltime'>('weekly')
-  const top3 = [leaderboardData[1], leaderboardData[0], leaderboardData[2]]
-  const rest = leaderboardData.slice(3)
+  const [rows, setRows] = useState<LeaderRow[]>([])
+  const [loading, setLoading] = useState(true)
+  const [myId, setMyId] = useState<string | null>(null)
+  const [myRank, setMyRank] = useState<number | null>(null)
+
+  useEffect(() => {
+    createClient().auth.getUser().then(({ data }) => setMyId(data.user?.id ?? null))
+  }, [])
+
+  useEffect(() => {
+    async function load() {
+      const supabase = createClient()
+      const { data } = await supabase
+        .from('leaderboard_view')
+        .select('*')
+        .order('rank', { ascending: true })
+        .limit(10)
+      setRows((data as LeaderRow[]) ?? [])
+      setLoading(false)
+    }
+    load()
+  }, [])
+
+  useEffect(() => {
+    if (!myId || rows.length === 0) return
+    const me = rows.find(r => r.id === myId)
+    setMyRank(me?.rank ?? null)
+  }, [myId, rows])
+
+  const top3 = rows.slice(0, 3)
+  const rest = rows.slice(3)
+
+  if (loading) {
+    return (
+      <div className="max-w-3xl py-16 flex justify-center">
+        <div className="w-6 h-6 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
+      </div>
+    )
+  }
+
+  if (rows.length === 0) {
+    return (
+      <div className="max-w-3xl text-center py-16">
+        <Trophy className="w-10 h-10 mx-auto mb-3 opacity-20" style={{ color: 'var(--muted)' }} />
+        <p className="font-medium" style={{ color: 'var(--fg)' }}>No rankings yet</p>
+        <p className="text-sm mt-1" style={{ color: 'var(--muted)' }}>
+          Be the first — complete a practice session!
+        </p>
+      </div>
+    )
+  }
 
   return (
     <div className="max-w-3xl space-y-6">
-      {/* Period selector */}
-      <div className="flex gap-2 flex-wrap">
-        {(['weekly', 'monthly', 'alltime'] as const).map(p => (
-          <button
-            key={p}
-            onClick={() => setPeriod(p)}
-            className="px-4 py-2 rounded-full text-sm font-medium transition-all"
-            style={
-              period === p
-                ? { background: 'linear-gradient(135deg,#3b82f6,#8b5cf6)', color: '#fff' }
-                : { background: 'var(--card)', border: '1px solid var(--card-border)', color: 'var(--muted)' }
-            }
-          >
-            {p === 'weekly' ? 'This Week' : p === 'monthly' ? 'This Month' : 'All Time'}
-          </button>
-        ))}
-      </div>
+      {/* Podium — top 3 */}
+      {top3.length >= 3 && (
+        <div className="flex items-end justify-center gap-4 pb-2">
+          {[top3[1], top3[0], top3[2]].map((row, i) => {
+            const podiumHeight = ['h-24', 'h-32', 'h-20'][i]
+            const medals = ['🥈', '🥇', '🥉']
+            return (
+              <div key={row.id} className="flex flex-col items-center">
+                <div className="w-12 h-12 gradient-bg rounded-full flex items-center justify-center text-white font-bold text-lg mb-2">
+                  {row.full_name[0].toUpperCase()}
+                </div>
+                <p className="text-xs font-semibold text-slate-700 mb-0.5 truncate max-w-[80px] text-center">{row.full_name}</p>
+                <p className={`text-sm font-bold mb-2 ${row.best_band > 0 ? bandScoreColor(row.best_band) : 'text-slate-400'}`}>
+                  {row.best_band > 0 ? `Band ${row.best_band}` : '—'}
+                </p>
+                <div className={`${podiumHeight} w-20 gradient-bg rounded-t-xl flex items-start justify-center pt-2`}>
+                  <span className="text-2xl">{medals[i]}</span>
+                </div>
+              </div>
+            )
+          })}
+        </div>
+      )}
 
-      {/* Podium */}
-      <div className="flex items-end justify-center gap-4 pb-2">
-        {top3.map((row, i) => {
-          const podiumHeight = ['h-24', 'h-32', 'h-20'][i]
-          const medals = ['🥈', '🥇', '🥉']
-          return (
-            <div key={row.name} className="flex flex-col items-center">
-              <div className="w-12 h-12 gradient-bg rounded-full flex items-center justify-center text-white font-bold text-lg mb-2">
-                {row.name[0]}
+      {/* Ranks 4+ */}
+      {rest.length > 0 && (
+        <div className="rounded-2xl overflow-hidden" style={{ border: '1px solid var(--card-border)', background: 'var(--card)' }}>
+          {rest.map((row, idx) => (
+            <div
+              key={row.id}
+              className="flex items-center gap-4 px-6 py-3.5 transition-colors cursor-default"
+              style={{ borderBottom: idx < rest.length - 1 ? '1px solid var(--card-border)' : 'none' }}
+              onMouseEnter={e => (e.currentTarget.style.background = 'rgba(99,102,241,0.06)')}
+              onMouseLeave={e => (e.currentTarget.style.background = '')}
+            >
+              <span className="w-8 text-center text-sm font-bold" style={{ color: 'var(--muted)' }}>#{row.rank}</span>
+              <div className="w-8 h-8 gradient-bg rounded-full flex items-center justify-center text-white text-xs font-bold flex-shrink-0">
+                {row.full_name[0].toUpperCase()}
               </div>
-              <p className="text-xs font-semibold text-slate-700 mb-0.5 truncate max-w-[80px] text-center">{row.name}</p>
-              <p className={`text-sm font-bold mb-2 ${bandScoreColor(row.band)}`}>Band {row.band}</p>
-              <div className={`${podiumHeight} w-20 gradient-bg rounded-t-xl flex items-start justify-center pt-2`}>
-                <span className="text-2xl">{medals[i]}</span>
+              <div className="flex-1 min-w-0">
+                <p className="font-semibold text-sm truncate" style={{ color: 'var(--fg)' }}>{row.full_name}</p>
               </div>
-            </div>
-          )
-        })}
-      </div>
-
-      {/* Ranks 4–10 */}
-      <div className="rounded-2xl overflow-hidden" style={{ border: '1px solid var(--card-border)', background: 'var(--card)' }}>
-        {rest.map((row, idx) => (
-          <div
-            key={row.rank}
-            className="flex items-center gap-4 px-6 py-3.5 transition-colors cursor-default"
-            style={{ borderBottom: idx < rest.length - 1 ? '1px solid var(--card-border)' : 'none' }}
-            onMouseEnter={e => (e.currentTarget.style.background = 'rgba(99,102,241,0.06)')}
-            onMouseLeave={e => (e.currentTarget.style.background = '')}
-          >
-            <span className="w-8 text-center text-sm font-bold" style={{ color: 'var(--muted)' }}>#{row.rank}</span>
-            <div className="w-8 h-8 gradient-bg rounded-full flex items-center justify-center text-white text-xs font-bold flex-shrink-0">
-              {row.name[0]}
-            </div>
-            <div className="flex-1 min-w-0">
-              <p className="font-semibold text-sm truncate" style={{ color: 'var(--fg)' }}>
-                {row.country} {row.name}
-              </p>
-            </div>
-            <div className="flex items-center gap-5 text-right flex-shrink-0">
-              <div>
-                <p className="text-xs" style={{ color: 'var(--muted)' }}>Sessions</p>
-                <p className="text-sm font-bold" style={{ color: 'var(--fg)' }}>{row.sessions}</p>
-              </div>
-              <div>
-                <p className="text-xs" style={{ color: 'var(--muted)' }}>Band</p>
-                <p className={`text-sm font-bold ${bandScoreColor(row.band)}`}>{row.band}</p>
-              </div>
-              <div>
-                <p className="text-xs" style={{ color: 'var(--muted)' }}>Streak</p>
-                <p className="text-sm font-bold text-orange-500">🔥 {row.streak}</p>
+              <div className="flex items-center gap-5 text-right flex-shrink-0">
+                <div>
+                  <p className="text-xs" style={{ color: 'var(--muted)' }}>Sessions</p>
+                  <p className="text-sm font-bold" style={{ color: 'var(--fg)' }}>{row.sessions}</p>
+                </div>
+                <div>
+                  <p className="text-xs" style={{ color: 'var(--muted)' }}>Band</p>
+                  <p className={`text-sm font-bold ${row.best_band > 0 ? bandScoreColor(row.best_band) : ''}`}>
+                    {row.best_band > 0 ? row.best_band : '—'}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-xs" style={{ color: 'var(--muted)' }}>Streak</p>
+                  <p className="text-sm font-bold text-orange-500">
+                    {row.streak > 0 ? `🔥 ${row.streak}` : '—'}
+                  </p>
+                </div>
               </div>
             </div>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      )}
 
       {/* Your rank */}
-      <div
-        className="flex items-center justify-center gap-2 text-sm py-3 px-5 rounded-full mx-auto w-fit"
-        style={{ background: 'var(--card)', border: '1px solid var(--card-border)', color: 'var(--muted)' }}
-      >
-        <Trophy className="w-4 h-4 text-yellow-500" />
-        Your rank: <strong style={{ color: 'var(--fg)' }}>#247</strong> out of 3,420 students
-      </div>
+      {myRank !== null && (
+        <div
+          className="flex items-center justify-center gap-2 text-sm py-3 px-5 rounded-full mx-auto w-fit"
+          style={{ background: 'var(--card)', border: '1px solid var(--card-border)', color: 'var(--muted)' }}
+        >
+          <Trophy className="w-4 h-4 text-yellow-500" />
+          Your rank: <strong style={{ color: 'var(--fg)' }}>#{myRank}</strong>
+        </div>
+      )}
     </div>
   )
 }

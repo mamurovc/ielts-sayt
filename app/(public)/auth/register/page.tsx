@@ -46,7 +46,7 @@ export default function RegisterPage() {
       })
     }
 
-    router.push('/today')
+    router.push('/community')
     router.refresh()
   }
 

@@ -1,33 +1,34 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Trophy } from 'lucide-react'
+import { createClient } from '@/lib/supabase/client'
 import { bandScoreColor } from '@/lib/utils'
 
-const tabs = [
-  { id: 'all', label: 'Most Practice', icon: '🏆' },
-  { id: 'reading', label: 'Reading', icon: '📖' },
-  { id: 'listening', label: 'Listening', icon: '🎧' },
-  { id: 'writing', label: 'Writing', icon: '✏️' },
-  { id: 'speaking', label: 'Speaking', icon: '🎤' },
-]
+type LeaderboardRow = {
+  id: string
+  full_name: string
+  sessions: number
+  best_band: number
+  streak: number
+  rank: number
+}
 
-const allData = [
-  { rank: 1,  name: 'Aziz Karimov',    country: '🇺🇿', sessions: 87, band: 8.5, accuracy: 94 },
-  { rank: 2,  name: 'Malika Saidova',  country: '🇺🇿', sessions: 74, band: 8.0, accuracy: 91 },
-  { rank: 3,  name: 'Bobur Toshmatov', country: '🇺🇿', sessions: 68, band: 7.5, accuracy: 88 },
-  { rank: 4,  name: 'Dilnoza Ergasheva',country: '🇺🇿', sessions: 61, band: 7.5, accuracy: 86 },
-  { rank: 5,  name: 'Jasur Nazarov',   country: '🇰🇿', sessions: 58, band: 7.0, accuracy: 82 },
-  { rank: 6,  name: 'Kamola Yusupova', country: '🇺🇿', sessions: 54, band: 7.0, accuracy: 80 },
-  { rank: 7,  name: 'Sardor Mirzayev', country: '🇺🇿', sessions: 49, band: 6.5, accuracy: 76 },
-  { rank: 8,  name: 'Nilufar Hasanova', country: '🇹🇯', sessions: 45, band: 6.5, accuracy: 75 },
-  { rank: 9,  name: 'Otabek Tursunov', country: '🇺🇿', sessions: 41, band: 6.0, accuracy: 70 },
-  { rank: 10, name: 'Zulfiya Rahimova',country: '🇺🇿', sessions: 38, band: 6.0, accuracy: 68 },
-  { rank: 11, name: 'Sherzod Umarov',  country: '🇺🇿', sessions: 35, band: 5.5, accuracy: 65 },
-  { rank: 12, name: 'Feruza Tojiboyeva',country:'🇺🇿', sessions: 33, band: 5.5, accuracy: 63 },
-  { rank: 13, name: 'Davron Xoliqov',  country: '🇰🇬', sessions: 30, band: 6.0, accuracy: 72 },
-  { rank: 14, name: 'Mohira Ismoilova',country: '🇺🇿', sessions: 28, band: 7.0, accuracy: 84 },
-  { rank: 15, name: 'Ulugbek Raxmatov',country: '🇺🇿', sessions: 26, band: 6.5, accuracy: 78 },
+type SkillRow = {
+  user_id: string
+  full_name: string
+  sessions: number
+  best_band: number
+  streak: number
+  rank: number
+}
+
+const tabs = [
+  { id: 'all',       label: 'Most Practice', icon: '🏆' },
+  { id: 'reading',   label: 'Reading',        icon: '📖' },
+  { id: 'listening', label: 'Listening',      icon: '🎧' },
+  { id: 'writing',   label: 'Writing',        icon: '✏️' },
+  { id: 'speaking',  label: 'Speaking',       icon: '🎤' },
 ]
 
 function RankDisplay({ rank }: { rank: number }) {
@@ -41,23 +42,90 @@ function RankDisplay({ rank }: { rank: number }) {
   )
 }
 
+function EmptyState() {
+  return (
+    <div className="py-16 text-center">
+      <Trophy className="w-10 h-10 mx-auto mb-3 opacity-20" style={{ color: 'var(--muted)' }} />
+      <p className="font-medium" style={{ color: 'var(--fg)' }}>No results yet</p>
+      <p className="text-sm mt-1" style={{ color: 'var(--muted)' }}>
+        Complete a practice session to appear here.
+      </p>
+    </div>
+  )
+}
+
 export default function LeaderboardPage() {
   const [activeTab, setActiveTab] = useState('all')
+  const [rows, setRows] = useState<LeaderboardRow[] | SkillRow[]>([])
+  const [loading, setLoading] = useState(true)
+  const [myId, setMyId] = useState<string | null>(null)
+  const [myRank, setMyRank] = useState<number | null>(null)
+  const [total, setTotal] = useState(0)
+
+  useEffect(() => {
+    createClient().auth.getUser().then(({ data }) => setMyId(data.user?.id ?? null))
+  }, [])
+
+  useEffect(() => {
+    const supabase = createClient()
+    setLoading(true)
+
+    async function load() {
+      if (activeTab === 'all') {
+        const { data } = await supabase
+          .from('leaderboard_view')
+          .select('*')
+          .order('rank', { ascending: true })
+          .limit(20)
+
+        const { count } = await supabase
+          .from('profiles')
+          .select('*', { count: 'exact', head: true })
+
+        setRows(data ?? [])
+        setTotal(count ?? 0)
+
+        if (myId && data) {
+          const me = (data as LeaderboardRow[]).find(r => r.id === myId)
+          setMyRank(me?.rank ?? null)
+        }
+      } else {
+        const { data } = await supabase
+          .from('leaderboard_by_skill')
+          .select('*')
+          .eq('skill', activeTab)
+          .order('rank', { ascending: true })
+          .limit(20)
+
+        setRows(data ?? [])
+
+        if (myId && data) {
+          const me = (data as SkillRow[]).find(r => r.user_id === myId)
+          setMyRank(me?.rank ?? null)
+        }
+      }
+
+      setLoading(false)
+    }
+
+    load()
+  }, [activeTab, myId])
+
+  const displayRows = rows as (LeaderboardRow & SkillRow)[]
 
   return (
     <div className="min-h-full py-8 px-4 sm:px-8 max-w-4xl mx-auto">
-      {/* Header */}
       <div className="mb-6">
         <h1 className="text-3xl font-bold flex items-center gap-3" style={{ color: 'var(--fg)' }}>
           <Trophy className="w-8 h-8 text-yellow-500" />
           IELTS Practice Leaderboard
         </h1>
         <p className="mt-1 text-sm" style={{ color: 'var(--muted)' }}>
-          See how you stack up against other learners
+          Rankings update automatically as you practice
         </p>
       </div>
 
-      {/* Tabs — exact same style as reference */}
+      {/* Tabs */}
       <div className="flex items-center gap-2 flex-wrap mb-6">
         {tabs.map(tab => (
           <button
@@ -76,79 +144,98 @@ export default function LeaderboardPage() {
         ))}
       </div>
 
-      {/* Table card */}
+      {/* Table */}
       <div className="rounded-2xl overflow-hidden" style={{ border: '1px solid var(--card-border)', background: 'var(--card)' }}>
-        {/* Table header */}
         <div className="px-6 py-4 border-b" style={{ borderColor: 'var(--card-border)' }}>
           <h2 className="font-bold text-lg flex items-center gap-2" style={{ color: 'var(--fg)' }}>
-            🏆 Top Performers — {tabs.find(t => t.id === activeTab)?.label}
+            🏆 {tabs.find(t => t.id === activeTab)?.label}
           </h2>
         </div>
 
-        {/* Rows */}
-        <div>
-          {allData.map((row, idx) => (
-            <div
-              key={row.rank}
-              className="flex items-center gap-4 px-6 py-4 transition-colors"
-              style={{
-                borderBottom: idx < allData.length - 1 ? '1px solid var(--card-border)' : 'none',
-                background: idx < 3 ? 'rgba(59,130,246,0.03)' : undefined,
-              }}
-              onMouseEnter={e => (e.currentTarget.style.background = 'rgba(99,102,241,0.06)')}
-              onMouseLeave={e => (e.currentTarget.style.background = idx < 3 ? 'rgba(59,130,246,0.03)' : '')}
-            >
-              {/* Rank */}
-              <div className="w-10 flex items-center justify-center flex-shrink-0">
-                <RankDisplay rank={row.rank} />
-              </div>
+        {loading ? (
+          <div className="py-16 text-center">
+            <div className="inline-block w-6 h-6 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
+          </div>
+        ) : displayRows.length === 0 ? (
+          <EmptyState />
+        ) : (
+          <div>
+            {displayRows.map((row, idx) => {
+              const isMe = myId && (row.id === myId || row.user_id === myId)
+              return (
+                <div
+                  key={row.id ?? row.user_id}
+                  className="flex items-center gap-4 px-6 py-4 transition-colors"
+                  style={{
+                    borderBottom: idx < displayRows.length - 1 ? '1px solid var(--card-border)' : 'none',
+                    background: isMe
+                      ? 'rgba(59,130,246,0.08)'
+                      : idx < 3 ? 'rgba(59,130,246,0.03)' : undefined,
+                  }}
+                  onMouseEnter={e => (e.currentTarget.style.background = 'rgba(99,102,241,0.06)')}
+                  onMouseLeave={e => (e.currentTarget.style.background =
+                    isMe ? 'rgba(59,130,246,0.08)' : idx < 3 ? 'rgba(59,130,246,0.03)' : '')}
+                >
+                  <div className="w-10 flex items-center justify-center flex-shrink-0">
+                    <RankDisplay rank={row.rank} />
+                  </div>
 
-              {/* Avatar + Name */}
-              <div className="flex items-center gap-3 flex-1 min-w-0">
-                <div className="w-9 h-9 gradient-bg rounded-full flex items-center justify-center text-white font-semibold text-sm flex-shrink-0">
-                  {row.name[0]}
-                </div>
-                <div className="min-w-0">
-                  <p className="font-semibold truncate" style={{ color: 'var(--fg)' }}>
-                    {row.country} {row.name}
-                  </p>
-                </div>
-              </div>
+                  <div className="flex items-center gap-3 flex-1 min-w-0">
+                    <div className="w-9 h-9 gradient-bg rounded-full flex items-center justify-center text-white font-semibold text-sm flex-shrink-0">
+                      {(row.full_name ?? '?')[0].toUpperCase()}
+                    </div>
+                    <div className="min-w-0">
+                      <p className="font-semibold truncate" style={{ color: 'var(--fg)' }}>
+                        {row.full_name}
+                        {isMe && <span className="ml-2 text-xs text-blue-500 font-normal">(you)</span>}
+                      </p>
+                    </div>
+                  </div>
 
-              {/* Stats — same layout as reference */}
-              <div className="flex items-center gap-6 flex-shrink-0 text-right">
-                <div>
-                  <p className="text-xs font-medium" style={{ color: 'var(--muted)' }}>Sessions</p>
-                  <p className="text-base font-bold" style={{ color: 'var(--fg)' }}>{row.sessions}</p>
+                  <div className="flex items-center gap-6 flex-shrink-0 text-right">
+                    <div>
+                      <p className="text-xs font-medium" style={{ color: 'var(--muted)' }}>Sessions</p>
+                      <p className="text-base font-bold" style={{ color: 'var(--fg)' }}>{row.sessions}</p>
+                    </div>
+                    <div>
+                      <p className="text-xs font-medium" style={{ color: 'var(--muted)' }}>Best Band</p>
+                      <p className={`text-base font-bold ${row.best_band > 0 ? bandScoreColor(row.best_band) : ''}`}>
+                        {row.best_band > 0 ? row.best_band : '—'}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-xs font-medium" style={{ color: 'var(--muted)' }}>Streak</p>
+                      <p className="text-base font-bold text-orange-500">
+                        {row.streak > 0 ? `🔥 ${row.streak}` : '—'}
+                      </p>
+                    </div>
+                  </div>
                 </div>
-                <div>
-                  <p className="text-xs font-medium" style={{ color: 'var(--muted)' }}>Band Score</p>
-                  <p className={`text-base font-bold ${bandScoreColor(row.band)}`}>{row.band}</p>
-                </div>
-                <div>
-                  <p className="text-xs font-medium" style={{ color: 'var(--muted)' }}>Accuracy</p>
-                  <p className="text-base font-bold text-emerald-500">{row.accuracy}%</p>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
+              )
+            })}
+          </div>
+        )}
 
-        {/* Footer */}
         <div className="px-6 py-3 text-center border-t" style={{ borderColor: 'var(--card-border)' }}>
           <p className="text-xs" style={{ color: 'var(--muted)' }}>
-            Leaderboard updates in real-time as you practice.{' '}
+            Rankings update in real-time.{' '}
             <a href="/today" className="text-blue-500 hover:underline">Start practicing</a> to climb the ranks!
           </p>
         </div>
       </div>
 
       {/* Your rank */}
-      <div className="mt-5 flex items-center justify-center gap-2 text-sm py-3 px-5 rounded-full mx-auto w-fit"
-        style={{ background: 'var(--card)', border: '1px solid var(--card-border)', color: 'var(--muted)' }}>
-        <Trophy className="w-4 h-4 text-yellow-500" />
-        Your rank: <strong style={{ color: 'var(--fg)' }}>#247</strong> out of 3,420 students
-      </div>
+      {myRank !== null && (
+        <div
+          className="mt-5 flex items-center justify-center gap-2 text-sm py-3 px-5 rounded-full mx-auto w-fit"
+          style={{ background: 'var(--card)', border: '1px solid var(--card-border)', color: 'var(--muted)' }}
+        >
+          <Trophy className="w-4 h-4 text-yellow-500" />
+          Your rank:{' '}
+          <strong style={{ color: 'var(--fg)' }}>#{myRank}</strong>
+          {total > 0 && <> out of <strong style={{ color: 'var(--fg)' }}>{total}</strong> students</>}
+        </div>
+      )}
     </div>
   )
 }

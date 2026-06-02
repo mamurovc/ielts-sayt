@@ -45,7 +45,7 @@ export default async function DashboardPage() {
 
   const recentResults = (results || []).slice(0, 5)
   const totalTests = (results || []).length
-  const streak = 3 // TODO: calculate from results dates
+  const streak = profile?.streak ?? 0
 
   return (
     <div className="min-h-screen bg-slate-50 py-8">
